@@ -5,7 +5,8 @@
 # the udev "add" event for any printer that is still plugged in. The replay runs
 # onAddingPrinter.sh exactly like a fresh plug-in, so each connected printer
 # gets a new queue and ONE test print. Nothing plugged in = clean slate, the
-# next plug-in prints as normal.
+# next plug-in prints as normal. On a card set to print over and over
+# (rig-print-loop on the boot partition) the loop is stopped and started again.
 #
 # On the Pi:        sudo /home/pi/resetRig.sh
 # From a Mac:       ./reset-station.sh <pi-hostname>
@@ -23,6 +24,13 @@ REPRINT=1
 
 # Vendor IDs from test.rules: 04a9 Canon SELPHY, 1452 DNP
 VENDORS="04a9 1452"
+
+echo "=== Stopping print loops ==="
+# printLoop.sh units keep sending jobs; stop them before clearing the queues.
+systemctl list-units --plain --no-legend --all 'print-loop-*' 2>/dev/null | awk '{ print $1 }' \
+    | while read -r unit; do
+        [ -n "$unit" ] && systemctl stop "$unit" 2>/dev/null && echo "  stopped $unit"
+    done
 
 echo "=== Cancelling all print jobs ==="
 cancel -a -x 2>/dev/null || true
