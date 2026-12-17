@@ -15,6 +15,7 @@ Find what you need to do, go to that section, and follow the steps in order.
 | See what a station is doing | 8. Check a station |
 | Reset didn't fix it | 9. Still not printing |
 | Can't connect | 10. Connection errors |
+| Make a station print nonstop for a burn in | 11. Print over and over |
 
 Everywhere you see `<station>`, type the station's hostname instead (for example `pr-test-rig-2`). Ask Aaron for the password.
 
@@ -210,3 +211,44 @@ The Pi was reinstalled. This is expected after section 3.
 
 1. The password is wrong. Passwords are case sensitive.
 2. Try again. Ask Aaron if it still fails.
+
+## 11. Print over and over
+
+Only for burn in and media tests, and only when Aaron says so. The station keeps printing until the printer is unplugged, and dye-sub media is not cheap. Give it a sheet limit.
+
+The switch is a file named `rig-print-loop` on the station's SD card. A number inside it is how many sheets to print. Empty means until unplugged.
+
+**On a running station**
+
+1. Log in (section 1).
+2. Turn it on, with a limit of 25 sheets:
+
+    ```bash
+    echo 25 | sudo tee /boot/firmware/rig-print-loop
+    ```
+
+    For no limit, use `sudo touch /boot/firmware/rig-print-loop` instead.
+
+3. Unplug the printer, wait 5 seconds, plug it back in. It starts printing and keeps going.
+4. To stop early, unplug the printer. To turn the loop off for good:
+
+    ```bash
+    sudo rm /boot/firmware/rig-print-loop
+    ```
+
+5. Log out (section 2).
+
+If plugging in only prints one page, the station is on an old version. Update it (section 5) and try again.
+
+**With the card in a Mac that has the program folder**
+
+1. Shut the station down with `sudo poweroff`, wait for the green light to stop, and put its card in the Mac.
+2. In Terminal, in the program folder:
+
+    ```bash
+    ./update-sd-card.sh --loop 25
+    ```
+
+    `--loop` alone means no limit, `--no-loop` turns it off. It asks for your Mac password and also puts the current version of the program on the card.
+
+3. Wait for `Card ejected.`, put the card back in the station, and plug in power.
